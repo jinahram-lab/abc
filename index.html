@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>세특 스튜디오 · 3-Agent Drafting SaaS</title>
+<title>뚝딱 중학교 세특 만들기</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{--ink:#17212b;--muted:#687682;--line:#dbe3e8;--paper:#f7fafb;--white:#fff;--blue:#2563eb;--blue2:#e8f0ff;--mint:#1b9c87;--mint2:#e6f7f3;--amber:#d28a18;--amber2:#fff4df;--red:#d94b65;--shadow:0 18px 45px rgba(31,51,65,.08)}
@@ -29,7 +29,7 @@ body:before,body:after{content:'';position:fixed;z-index:-1;border-radius:50%;fi
 <body>
 <main class="shell">
   <header class="topbar">
-    <div class="brand"><div class="mark">ST</div><div><div class="eyebrow">Student record studio</div><h1>세특 스튜디오</h1><p class="tagline">교사의 관찰을 과목별 세부능력 및 특기사항 초안으로</p></div></div>
+    <div class="brand"><div class="mark">뚝딱</div><div><div class="eyebrow">Middle school record maker</div><h1>뚝딱 중학교 세특 만들기</h1><p class="tagline">교사의 관찰을 과목별 세부능력 및 특기사항 초안으로</p></div></div>
     <div class="api-panel"><label>GEMINI API</label><input id="apiKey" type="password" placeholder="API 키 입력 (저장 안 함)" autocomplete="off"><label for="model">MODEL</label><select id="model"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-3.5-flash">Gemini 3.5 Flash</option></select></div>
   </header>
   <div class="layout">
@@ -70,7 +70,7 @@ function basePrompt(role,context){return `당신은 학교생활기록부 세부
 async function runAgent(key,prompt,fallback){setAgent(key,'active','작동 중');try{const result=await gemini(prompt);setAgent(key,'done',result?'완료':'예시 모드');return result||fallback}catch(e){const msg=e.message==='Failed to fetch'?'연결/CORS 확인':e.message;setAgent(key,'error',msg.slice(0,52));return fallback}}
 async function run(){const keywords=$('keywords').value.trim();if(!keywords){$('keywords').focus();alert('학생 활동 키워드 또는 관찰 내용을 입력해주세요.');return}const count=Math.max(1,Math.min(5,+$('resultCount').value||1));$('runBtn').disabled=true;$('downloadBtn').disabled=true;lastResults=[];$('output').innerHTML='';$('outputMeta').textContent='워크플로우 실행 중';const context=`학년: ${$('grade').value}, 학기: ${$('semester').value}\n학생 활동 관찰 내용:\n${keywords}`;const collected=await runAgent('collect',basePrompt('수집 에이전트',context)+'\n\n입력 내용을 행동·과정·산출물·협업·성찰로 짧게 정리하라. 추측하지 말고 목록으로 출력하라.',examples.collect.text);const subjectResults=[];for(const s of subjects){const drafts=[];for(let i=0;i<count;i++){const write=await runAgent('write',basePrompt('작성 에이전트',`정리된 관찰:\n${collected}\n과목: ${s.name}\n활동 초점: ${s.focus}\n\n${i+1}번째 초안을 작성하라. 1~2문장, 사실 기반, 과정 중심, 과목 역량과 자연스럽게 연결. 금지: 등수·최고·우수·탁월·리더 등 단정적 평가.`),examples.write.text);const review=await runAgent('review',basePrompt('검토 에이전트',`과목: ${s.name}\n초안:\n${write}\n\n금지어·순위 표현·과도한 칭찬·단정적 서술을 제거하고 교사가 관찰한 사실처럼 다듬어라. 수정된 문장만 출력하라.`,examples.review.text));drafts.push(review)}subjectResults.push({subject:s.name,drafts})}lastResults=subjectResults;renderResults();$('runBtn').disabled=false;$('downloadBtn').disabled=false;$('outputMeta').textContent=`${subjects.length}과목 · ${count}개 문구 · ${$('apiKey').value.trim()?'Gemini API':'예시 모드'}`}
 function renderResults(){$('output').innerHTML=lastResults.map(r=>`<div class="subject-result"><div class="subject-result-head"><strong>${esc(r.subject)}</strong><span>${r.drafts.length} DRAFTS</span></div>${r.drafts.map((d,i)=>`<div class="draft"><span class="draft-label">DRAFT ${String(i+1).padStart(2,'0')}</span>${esc(d)}</div>`).join('')}</div>`).join('');$('outputTitle').textContent='과목별 세특 문구 초안'}
-function download(){if(!lastResults.length)return;let out='세특 스튜디오 결과\n====================\n';lastResults.forEach(r=>{out+=`\n[${r.subject}]\n`;r.drafts.forEach((d,i)=>out+=`\n${i+1}. ${d}\n`)});const blob=new Blob([out],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='세특_초안.txt';a.click();URL.revokeObjectURL(a.href)}$('runBtn').onclick=run;$('downloadBtn').onclick=download;
+function download(){if(!lastResults.length)return;let out='뚝딱 중학교 세특 만들기 결과\n====================\n';lastResults.forEach(r=>{out+=`\n[${r.subject}]\n`;r.drafts.forEach((d,i)=>out+=`\n${i+1}. ${d}\n`)});const blob=new Blob([out],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='중학교_세특_초안.txt';a.click();URL.revokeObjectURL(a.href)}$('runBtn').onclick=run;$('downloadBtn').onclick=download;
 </script>
 </body>
 </html>
